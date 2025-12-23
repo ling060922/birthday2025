@@ -1,0 +1,194 @@
+-<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>2025 回顧</title>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: #f6f6f6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Noto Sans TC", sans-serif;
+  color: #333;
+}
+
+.card {
+  background: white;
+  padding: 40px 32px;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+  max-width: 480px;
+  width: 90%;
+  text-align: center;
+  opacity: 0;              /* 初始透明度 */
+  animation: fadeIn 0.6s forwards; /* 淡入動畫 */
+}
+
+p {
+  line-height: 1.9;
+  font-size: 16px;
+}
+
+input {
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  width: 60%;
+  margin-top: 12px;
+}
+
+button {
+  margin-top: 24px;
+  padding: 10px 28px;
+  border-radius: 999px;
+  border: 1px solid #ddd;
+  background: white;
+  cursor: pointer;
+}
+button:hover { background: #f2f2f2; }
+
+.error {
+  color: red;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="content">
+  <p>請輸入密碼查看驚喜</p>
+  <p style="font-size:14px; color:#555;">提示：我們的遊戲名合起來是什麼(英文)</p>
+  <input type="password" id="passInput" placeholder="輸入密碼">
+  <br>
+  <button onclick="checkPass()">確認</button>
+  <div class="error" id="error"></div>
+</div>
+
+<script>
+const password = "yuanling";
+const errorDiv = document.getElementById("error");
+const content = document.getElementById("content");
+
+let page = 0;
+const pages = [
+  `<p>嗨嗨～<br>您的好友倍倍已上線</p>
+   <button onclick="next()">點擊看她想跟您說什麼</button>`,
+
+  `<p>先來個 2025 總回顧吧</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>1 月 6 日<br>還記得上次妳生日<br>我送妳什麼嗎？</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>是在辛苦的學測地獄中<br>陪聊三小時喔～</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>1 月 23 日<br>牛肉群一起去做點心<br>還玩了超級搞笑的閃靈快手</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>2 月 5 日<br>牛肉群相約去玩決戰除夕夜</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>2 月 10 日<br>我們太無聊跑去桃園遠百玩</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>2 月 16 日<br>我們去南寮騎腳踏車</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>2 月 28 日<br>我們去淡水逛街</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>4 月 5 日<br>又去騎腳踏車<br>隔天跑 pacer，我的腳就廢了</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>5 月<br>我們度過了忙碌的面試月<br>但也成功上岸了</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>6 月<br>我們畢業了<br>還一起考了駕照</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>7 月<br>我們第一次靠自己賺到薪水</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>8 月<br>牛肉群一起去六福村、看柯南</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>快樂的時光<br>總是過得特別快……</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>8 月 24 日<br>我搬去台北了<br>我們各自開始全新的大學生活</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>但大學的這半年<br>我們見面的次數<br>似乎沒有想像中少</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>接下來<br>是令人起雞皮疙瘩的環節</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>是倍倍給妳的一封信</p>
+   <button onclick="next()">下一頁</button>`,
+
+  `<p>
+生日快樂！恭喜妳也 19 歲了。<br>
+雖然不知道妳有沒有這種感覺，就是上大學以後，我們雖然一南一北，相距甚遠，<br>
+但似乎越來越會表達情感、分享彼此的生活瑣事。<br>
+有關於我的各種事情，好像沒有妳不知的（If 妳有認真聽的話）。<br>
+我們真的很好，好到妳會在回新竹時，特地來台北找我，<br>
+還會在宿舍沒人的時候第一時間打給我。<br>
+我有時候會想，或許我媽說得對，一個人一生中不必有太多「朋友」，<br>
+只要有一個可以懂你、支持你的 best friend 就足夠了，<br>
+而我想我人生中的那個人是妳吧！<br>
+妳能夠忍受我難搞的脾氣和固执，也可以承受我每天的抱怨，還有偶爾的意蠢。<br>
+很感謝妳對我的包容，很喜歡妳這個朋友，<br>
+想要跟妳去很多國家玩、去很多地方逛街，買很多姐妹裝……<br>
+最重要的是跟妳一起長大、一起變老。
+</p>
+<button onclick="next()">下一頁</button>`,
+
+
+  `<p>祝妳19歲生日快樂!</p>`
+];
+
+function checkPass() {
+  const input = document.getElementById("passInput").value.trim().toLowerCase();
+  if(input === password){
+    page = 0;
+    renderPage();
+  } else {
+    errorDiv.textContent = "密碼錯誤，再試一次";
+  }
+}
+
+function next() {
+  page++;
+  if(page < pages.length){
+    renderPage();
+  }
+}
+
+// 渲染頁面 + 動畫
+function renderPage(){
+  content.innerHTML = pages[page];
+  content.style.opacity = 0;
+  content.offsetWidth; // 觸發重繪
+  content.style.animation = "fadeIn 0.6s forwards";
+}
+
+// 初始顯示密碼頁面
+content.style.opacity = 1;
+</script>
+
+</body>
+</html>
